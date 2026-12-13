@@ -1,4 +1,4 @@
-<!--GW1 11 1e0dc4e76fe1bf288316e0da92330151c8579fea4b369c1340af4a6c83b8194c99406f1c5af3f030b873a11825d28b658b28bb6ef96f8d8da45f731de10a86b72b3a40c3df01ecb7ec7157de5cd45a4e461d8878e76f2c85c6b618a50c630133cfcc88a51c33710099016024b4cf05395f4815e8abf1649e12dbaa11366304ca6d67bd798d10d3d9774bcc4a6350866304363717aa557da261a8be756929c49ca5e05b97c3eb71e6cb44055aafeb8c90ce5a2a3322422d08c277789fb3652fc1c6ccc3878efe174bd579c07ede6773803060fdf14914366245da3968d84de680c7480e59d1b6edafae801f1ab15f8f474e676991b5420983d0d7d1aaac0484f3-->
+<!--GW1 13 080dd3ac3a91a741a44566a06a26cc4534b327b57e889537381f39091f5af57226ce93de2e551d3a3d7b7fa4a49d5eacc684366b350bfe69f80ab3b8a3d2cd328bd1179098b1212cc3f9f447e89a002dbb33bba8c4a58b47b2f941774b998b0e5f6984297e183f41649b3c4f925a91086a7d6b760129a7663ba45c19259af1d97ac8d8a5f9eae942c729a96a47b12965729424e09baed06f1cc4300b2fd653da770041c2be26f175ade539f5c0d1c51fb4ed6af191cff1566c6ec9ad4c2915868007a7dfc28e095b3be0a5f18fc617f2da43009565463753904991088d44ca4079c252ae92625741dd54d12b6b0cfaac853653a22dd05354d34dbc689b9742c6-->
 <!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>灰城防线 | 07 区</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;overflow:hidden;background:#171d20;color:#fff;font: bold clamp(11px,1.5vw,15px) Arial,sans-serif}canvas,#shade{position:fixed;inset:0}canvas{cursor:crosshair}#shade{pointer-events:none;background:radial-gradient(ellipse,transparent 52%,#100e0b66),linear-gradient(#0d1417a8,transparent 20%,transparent 74%,#0b1014ec)}
@@ -173,6 +173,13 @@ button.pressed{filter:brightness(1.35)}
 .volume span{width:118px}.volume input{width:min(45vw,220px)}
 .home:not(.maps) aside .updates{font-size:clamp(11px,2.9vh,16px);padding:1.6vh 4vh;background:#102128b0}
 @media(max-height:430px){body:not(.home) aside{gap:1px}body:not(.home) aside button{padding:3px;min-height:26px}body:not(.home) aside h1{font-size:5vh}body:not(.home) aside p{margin:1px}aside input{height:18px}}
+#coach{display:none;position:fixed;top:15%;left:50%;transform:translateX(-50%);align-items:center;gap:1.5vw;background:#0c1922ed;border-left:3px solid #ffc05a;padding:6px 10px;color:white;font-size:clamp(11px,2.9vh,16px);width:max-content;max-width:56vw;pointer-events:none}
+.training aside:empty~#coach{display:flex}
+#coach strong{display:block;color:#ffc05a;letter-spacing:1px;margin-bottom:3px}
+#coach button{pointer-events:auto;padding:6px 9px;font-size:12px;white-space:nowrap}
+.training #hint,.training:not(.build) #go,.training #bulk,.training #tool{visibility:hidden}
+.training .lit{animation:beacon 1s infinite alternate;box-shadow:inset 0 0 0 3px #ffcd61!important}
+@keyframes beacon{to{filter:brightness(1.75)}}
 </style>
 <script>/*The MIT License
 
@@ -334,9 +341,12 @@ let life=100,gate=100,rear=11,repairBoost=1,boots=1,armor=1,saveOK=true,offer=[]
 const storeKey='greywall.endless.v5'
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
 function write(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{say('无法写入本地存档');return false}}
+function savePrep(){
+ if(mode&&wave>0&&phase==='prep'&&!lesson)checkpoint()
+}
 function checkpoint(){
- if(!mode)return
- saveOK=write(storeKey,{points,bestChain,offer,wave,hp,life,gate,kills,cash,repairBoost,boots,armor,damage,income,manual,hero,yaw,tilt,
+ if(!mode||lesson)return
+ saveOK=write(storeKey,{points,bestChain,offer,wave,hp,life,gate,kills,cash,repairBoost,boots,armor,damage,income,manual,hero,yaw,tilt:back?savedTilt:tilt,
  pads:pads.map(({model,...data})=>data)})
 }
 function restore(v){
@@ -371,17 +381,17 @@ function selectLevel(){
  titles.forEach((title,i)=>{
  let map=layouts[i]
  let shape=map.map(([x,w,d])=>'<rect fill="'+(d?'#f6bc62':'#aba593')+'" x="'+(25+x-w/2)+'" y="'+(16-d)+'" width="'+w+'" height="'+(d||12+i*2)+'"/>').join('')
- btn($('#levels'),'<small>0'+(i+1)+' '+(passed.includes(i+1)?'✓ 已守住':'')+'</small><svg viewBox="0 0 50 40">'+shape+'</svg>'+title+(passed.includes(i+1)?'<small>最高 '+read('greywall.high.'+(i+1),'—')+'</small>':''),()=>reset(0,i+1))
+ btn($('#levels'),'<small>0'+(i+1)+' '+(passed.includes(i+1)?'✓ 已守住':'')+'</small><svg viewBox="0 0 50 40">'+shape+'</svg>'+title+(passed.includes(i+1)?'<small>最高 '+read('greywall.high.'+(i+1),'—')+'</small>':''),()=>train(0,i+1))
  })
  btn(menu,'返回主界面',home)
 }
 function endless(){
  const v=read(storeKey,null)
- if(!v){reset(1);return}
+ if(!v){train(1,1);return}
  document.body.classList.remove('home')
  dialog('无尽防守','最高守住 '+read('greywall.best',0)+' 波 · 每 5 波有补给')
  btn(menu,'继续第 '+(v.wave+1)+' 波',()=>restore(v),'gold')
- btn(menu,'新开一局（开波后覆盖）',()=>reset(1))
+ btn(menu,'新开一局（开波后覆盖）',()=>train(1,1))
  btn(menu,'返回主界面',home)
 }
 function updateBars(){
@@ -543,7 +553,7 @@ function drawObjective(){
  }
 }
 
-let pads=[],hero={x:0,z:4},yaw=0,tilt=.44,walk=0,height=0,vy=0,sensitivity=1.55,wait=10,flights=[],choices=[]
+let pads=[],hero={x:0,z:4},yaw=0,tilt=.44,walk=0,height=0,vy=0,sensitivity=read('greywall.sensitivity',1.55),wait=10,flights=[],choices=[]
 const stick=$('#stick'),fire=$('#fire'),keys=new Set()
 // Each pointer keeps its role until it lifts, even if the HUD changes layout.
 let joyX=0,joyY=0
@@ -576,6 +586,7 @@ function onDown(e){
  if(e.button!==0)return
  const el=e.target.closest('button,#stick,canvas')
  if(!el||el===radar||el.disabled)return
+ if(lesson===6&&!coach.contains(el)&&!menu.contains(el)&&el.id!=='pause')return
  const role=el===stick?'move':el===canvas?'look':el===fire?'fire':el.id==='jump'?'jump':'button'
  if(menu.innerHTML&&!menu.contains(el)||phase==='launch')return
  for(const p of contacts.values())if(p.el===el)return
@@ -590,6 +601,10 @@ function onDown(e){
  }else if(role==='jump'){
   if(!height&&!vy&&!back)vy=6.4
  }else if(role==='fire'){
+  if(lesson){
+   if(lesson===3){camera();strike();guideStep(4)}
+   return
+  }
   hold=true
   if(!tool&&phase==='fight'&&cd<=0){camera();strike()}
  }else if(role==='button'&&['tool','turn'].includes(el.id)){
@@ -601,11 +616,12 @@ function onMove(e){
  let p=contacts.get(e.pointerId)
  if(!p)return
  if(p.role==='move'){joystick(e,p);return}
- if(p.role!=='look'&&p.role!=='fire')return
+ if(p.role!=='look'&&p.role!=='fire'||lesson&&p.role==='fire')return
  const dx=e.clientX-p.x,dy=e.clientY-p.y
  p.x=e.clientX;p.y=e.clientY;p.dist+=Math.abs(dx)+Math.abs(dy)
  // A separate camera finger takes precedence over incidental fire-button drift.
  if(p.role==='fire'&&[...contacts.values()].some(c=>c.role==='look'))return
+ if(lesson===2&&p.role==='look'&&p.dist>14)guideStep(3)
  yaw-=dx*sensitivity*2.75/innerWidth
  tilt=Math.max(-.82,Math.min(1.53,tilt+dy*sensitivity*1.36/innerHeight))
 }
@@ -642,6 +658,7 @@ function move(dt){
  let step=dt*6*boots/Math.max(1,Math.hypot(x,z)),dx=(x*Math.cos(yaw)+z*Math.sin(yaw))*step,dz=(z*Math.cos(yaw)-x*Math.sin(yaw))*step
  if(free(hero.x+dx,hero.z))hero.x+=dx
  if(free(hero.x,hero.z+dz))hero.z+=dz
+ if(lesson===1&&Math.hypot(hero.x-originPoint.x,hero.z-originPoint.z)>.22)guideStep(2)
  walk=(dx||dz)?walk+dt*10:0;if(walk&&!height)cue('step')
 }
 
@@ -764,6 +781,13 @@ function view(){
 }
 let savedTilt=0
 function toggle(){
+ if(lesson){
+  if(lesson<4||lesson===6)return
+  if(!back){
+   safe();hero.z=front(hero.x)+5;cash=Math.max(...cost);pick=0
+   guideStep(5)
+  }else {cash=0;guideStep(4)}
+ }
  stopFire();back=!back;focus=-1
  until=0;if(back){savedTilt=tilt;tilt=.34}else tilt=savedTilt
  ui()
@@ -782,7 +806,7 @@ function upgradeAll(){
  let before=cash,done=0
  for(let p of targets)if(upgradeOne(p))done++
  if(!done)return say('物资不足 · 至少需要 '+Math.min(...targets.map(upgradePrice)))
- cue('build');ui();say('升级 '+done+' / '+targets.length+' 座　−'+(before-cash)+' 物资')
+ cue('build');ui();savePrep();say('升级 '+done+' / '+targets.length+' 座　−'+(before-cash)+' 物资')
 }
 let chainSize=0,lastKill=-10,points=0,bestChain=0,chainPoints=0
 const hitFX=$('#hitFX'),feed=$('#feed')
@@ -833,8 +857,8 @@ action.innerHTML=''
 if(focus>=0){
 let p=pads[focus],price=upgradePrice(p)
 action.append(names[p.t]+' Lv.'+p.l+' · 耐久 '+Math.ceil(p.life)+' ')
-if(p.l<5)btn(action,'升级 ◆'+price,()=>{if(!upgradeOne(p))return say('物资不足');cue('build');ui()},'gold')
-btn(action,'回收 +'+Math.floor(p.paid*.7),()=>{cash+=Math.floor(p.paid*.7);s.remove(p.model);pads.splice(focus,1);focus=-1;ui()})
+if(p.l<5)btn(action,'升级 ◆'+price,()=>{if(!upgradeOne(p))return say('物资不足');cue('build');ui();savePrep()},'gold')
+btn(action,'回收 +'+Math.floor(p.paid*.7),()=>{cash+=Math.floor(p.paid*.7);s.remove(p.model);pads.splice(focus,1);focus=-1;ui();savePrep()})
 btn(action,'×',()=>{focus=-1;ui()})}
 go.dataset.seconds='';go.textContent=back?'确认建造':phase==='fight'?'剩余 '+(left+units.length)+' 只':'开始第 '+(wave+1)+' 波'
 go.onclick=back?place:start;ghost.visible=back
@@ -844,13 +868,61 @@ function say(msg){notice=msg;until=performance.now()+1700}
 function place(){
  if(!back)return
  const {x,z,err}=preview()
+ if(lesson===5){
+  if(err){safe();hero.z=front(hero.x)+5;tilt=.34;camera();coach.querySelector('span').textContent='已回到可建位置，再点确认建造。';return}
+
+ }
  if(err)return say(err)
  let model=new T.Mesh(models[pick],towerMat);model.position.set(x,4.11,z);model.rotation.y=yaw;s.add(model)
  cash-=cost[pick];pads.push({x,z,model,life:100,maxLife:100,angle:yaw,t:pick,l:1,paid:cost[pick],cd:0})
- cue('build');toggle();say('已部署 '+names[pick]+(pick===7?' · 仅最高等级生效':' · 点击塔可升级'))
+ cue('build')
+ if(lesson===5){
+  clearControls();back=false;tilt=.23;focus=-1;ui();guideStep(6);return
+ }
+ toggle();savePrep();say('已部署 '+names[pick]+(pick===7?' · 仅最高等级生效':' · 点击塔可升级'))
 }
 
+const coach=document.createElement('div')
+coach.id='coach'
+coach.innerHTML='<div><strong></strong><span></span></div><button>跳过</button>'
+document.body.append(coach)
+const lessonKey='greywall.intro1'
+let lesson=0,originPoint
+function guideStep(n){
+ lesson=n
+ document.body.classList.toggle('training',!!n)
+ document.querySelectorAll('.lit').forEach(el=>el.classList.remove('lit'))
+ coach.querySelector('button').textContent=n===6?'开始防守':'跳过'
+ if(n===6){
+  coach.querySelector('strong').textContent='训练完成 · '+names[pick]+'已部署'
+  coach.querySelector('span').textContent='实战从零开始，击杀赚物资。切换扳手可维修。'
+  return
+ }
+ if(!n)return
+ const [title,tip,id]=[
+ [],['城墙巡逻','拖动左下摇杆，走几步。','#stick'],
+ ['观察防线','滑动屏幕空白处，转动视角。','#cross'],
+ ['试射','按右侧圆形开火键。实战击杀可赚物资。','#fire'],
+ ['布置炮塔','点击右上角炮塔图标，领取练习物资。','#turn'],
+ ['确认建造','绿色可建。点确认，练习塔不带入实战。','#go']
+ ][n]
+ coach.querySelector('strong').textContent='训练 0'+n+' / 05　'+title
+ coach.querySelector('span').textContent=tip
+ $(id).classList.add('lit')
+}
+function train(m,l){
+ reset(m,l)
+ if(!read(lessonKey,false)){
+ originPoint={...hero};guideStep(1)
+ }
+}
+function endLesson(done){
+ write(lessonKey,true);reset(mode,level)
+ say(done?'训练完成 · 击杀赚物资，切换扳手可维修':'已跳过训练 · 守住城墙和后方导弹')
+}
+coach.querySelector('button').onclick=()=>endLesson(lesson===6)
 function reset(m=0,l=1){
+ guideStep(0)
 haltAudio();lastShot=-100;
 document.body.classList.remove('launch');ending=0;equip(false);wait=10;flights=[];height=vy=0;clearChoices();mode=m;level=l;wave=kills=clock=cd=0;left=0;hp=100;cash=0;units=[];fx=[];zones=[];phase='prep';back=hold=false;focus=-1;pick=0;damage=income=manual=1;$('#timer').textContent='';until=0;menu.innerHTML='';points=bestChain=chainSize=chainPoints=0;lastKill=-10;feed.className=hitFX.className=''
  document.body.classList.remove('home','maps');pads.forEach(p=>s.remove(p.model));pads=[];wall(m?6:l)
@@ -859,27 +931,27 @@ document.body.classList.remove('launch');ending=0;equip(false);wait=10;flights=[
 
 function home(){
  reset();document.body.classList.add('home')
- menu.innerHTML='<small>GREYWALL　 /　 MOBILE　 11</small><h1>灰城防线</h1><p>南门防区　·　黄昏</p>'
+ menu.innerHTML='<small>GREYWALL　 /　 MOBILE　 13</small><h1>灰城防线</h1><p>南门防区　·　黄昏</p>'
  btn(menu,pict('campaign')+'闯关模式<small>05 关</small>',selectLevel,'gold')
  btn(menu,pict('endless')+'无尽模式<small>双凸堡垒</small>',endless)
- if(navigator.userAgent.includes('GreyWallApp'))btn(menu,pict('reload')+'游戏更新<small>v0.11</small>',()=>prompt('GreyWall.Config',''),'updates')
+ if(navigator.userAgent.includes('GreyWallApp'))btn(menu,pict('reload')+'游戏更新<small>v0.13</small>',()=>prompt('GreyWall.Config',''),'updates')
 
 }
 
 function dialog(title,desc){clearControls();menu.innerHTML='<b>07　/　灰 城 防 线</b><h1>'+title+'</h1><p>'+desc+'</p>'}
-function pause(){if(phase==="launch"||menu.innerHTML)return;haltAudio();dialog('指挥中心',mode?(saveOK?'无尽 · 自动保存至本波开始':'存档失败'):'闯关共 5 关，每关 5 波')
+function pause(){if(phase==="launch"||menu.innerHTML)return;savePrep();haltAudio();dialog('指挥中心',lesson?'新手训练 · 不影响正式存档':mode?(saveOK?'无尽 · 自动保存至本波开始':'存档失败'):'闯关共 5 关，每关 5 波')
 let slider=document.createElement('input');slider.type='range';slider.min=80;slider.max=230;slider.step=5;slider.value=Math.round(sensitivity*100)
 let label=document.createElement('label');label.textContent='转向灵敏度 '+slider.value+'%'
-slider.oninput=()=>{sensitivity=+slider.value/100;label.textContent='转向灵敏度 '+slider.value+'%'}
+slider.oninput=()=>{sensitivity=+slider.value/100;label.textContent='转向灵敏度 '+slider.value+'%';write('greywall.sensitivity',sensitivity)}
 menu.append(label,slider);soundSettings()
 function resume(){last=performance.now();menu.innerHTML=''}
 btn(menu,'继续游戏',resume,'gold')
-btn(menu,'返回安全位置',()=>{safe();resume()})
-btn(menu,'重新挑战本关',()=>reset(mode,level))
+btn(menu,'返回安全位置',()=>{safe();if(lesson===5){hero.z=front(hero.x)+5;tilt=.34;camera()}resume()})
+btn(menu,'重新挑战本关',()=>train(mode,level))
 btn(menu,mode?'返回主界面':'返回选关',mode?home:selectLevel)}
 $('#pause').onclick=pause;$('#turn').onclick=toggle
 $('#bulk').onclick=upgradeAll
-function start(){
+function start(){if(lesson)return
 if(phase==='fight'){if(back)toggle();return}if(menu.innerHTML)return
 $('#timer').textContent='';if(choices.length)choose(0)
 if(back)toggle()
@@ -947,7 +1019,7 @@ for(let i=0;i<3;i++){
 }checkpoint()}
 function clearChoices(){offer=[];choices=[];$('#choices').innerHTML=''}
 function choose(i){if(!choices[i])return;choices[i]();clearChoices();ui();checkpoint()}
-function countdown(dt){
+function countdown(dt){if(lesson)return
  if(phase!=='prep')return
  wait-=dt
  if(wait<=0){start();return}
@@ -1390,7 +1462,7 @@ for(const attr of [live.instanceMatrix,live.instanceColor])if(attr&&live.count){
 let last=performance.now()
 function frame(now){
  if(document.hidden){last=now;requestAnimationFrame(frame);return}
-let elapsed=Math.max(0,(now-last)/1000);let dt=Math.min(.1,(now-last)/1000);last=now
+let elapsed=Math.max(0,(now-last)/1000);let dt=Math.min(.1,elapsed);last=Math.max(last,now)
 syncVisuals();if(!menu.innerHTML){countdown(elapsed);while(dt>0){let step=Math.min(.033,dt);if(back){jump(step);move(step);camera()}else tick(step);dt-=step;if(menu.innerHTML)break}}
 
 
