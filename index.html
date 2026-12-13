@@ -1,4 +1,4 @@
-<!--GW1 10 6145396b2e0dd4f810afc076a7dea966e81b57f1485b1c2e93968850136454a33bd2849f3fcc9b27a0d96a8db3ddd1b5b44aa3cd57ae46265960eaaaed90af00d43535a339d458f41e8c0dc90711a86be4d456c3becd8ee0aba64131c92e2632c2034f93fbe1adfe8f20f40e6c5a9c752b8aa4e777c7abfcea6a03ecfbda1bdbe0a482ba5bdbbf3fd1e0cb2370ba240ccbe538e0e9f82fcd6344a7351deb006f7882cdc2c5dc2b735d65c8db7755df60104ab2fb871ad8bd331b3785b109f91b1985b3e31e6de4113f29e6764af00abf4bb9e06bad329e9e9e9c4c4f76305765da9b77cfaa253e59c3748cb47bf873d95383d52c58ff50caaa4c87de56f1d836-->
+<!--GW1 11 1e0dc4e76fe1bf288316e0da92330151c8579fea4b369c1340af4a6c83b8194c99406f1c5af3f030b873a11825d28b658b28bb6ef96f8d8da45f731de10a86b72b3a40c3df01ecb7ec7157de5cd45a4e461d8878e76f2c85c6b618a50c630133cfcc88a51c33710099016024b4cf05395f4815e8abf1649e12dbaa11366304ca6d67bd798d10d3d9774bcc4a6350866304363717aa557da261a8be756929c49ca5e05b97c3eb71e6cb44055aafeb8c90ce5a2a3322422d08c277789fb3652fc1c6ccc3878efe174bd579c07ede6773803060fdf14914366245da3968d84de680c7480e59d1b6edafae801f1ab15f8f474e676991b5420983d0d7d1aaac0484f3-->
 <!doctype html><html lang="zh"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>灰城防线 | 07 区</title>
 <style>
 *{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;overflow:hidden;background:#171d20;color:#fff;font: bold clamp(11px,1.5vw,15px) Arial,sans-serif}canvas,#shade{position:fixed;inset:0}canvas{cursor:crosshair}#shade{pointer-events:none;background:radial-gradient(ellipse,transparent 52%,#100e0b66),linear-gradient(#0d1417a8,transparent 20%,transparent 74%,#0b1014ec)}
@@ -398,7 +398,7 @@ function advance(u,v,dt){
  if(!u.over){
  u.z=Math.min(stop,u.z+dt*v);u.gap=stop-u.z
  if(u.gap===0&&u.h>0){
- u.rise=Math.min(4.1,(u.rise||0)+dt*(u.type?2.45:1.5))
+ u.rise=Math.min(4.1,(u.rise||0)+dt*(u.giant?1.08:u.type?2.45:1.5))
  if(!u.type){
   if(u.rise>=4.1){u.over=true;u.gap=-1;u.z=front(u.x)+.52}
   return
@@ -407,7 +407,7 @@ function advance(u,v,dt){
  }
  return
  }
- if(!u.type){hp-=dt*1.12;if(Math.hypot(hero.x-u.x,hero.z-u.z)<1.35)life-=dt*3*armor;return}
+ if(!u.type){hp-=dt*(u.giant?2.45:1.12);if(Math.hypot(hero.x-u.x,hero.z-u.z)<1.35)life-=dt*3*armor;return}
  let tower=!u.runner&&pads.reduce((p,b)=>!p||Math.hypot(b.x-u.x,b.z-u.z)<Math.hypot(p.x-u.x,p.z-u.z)?b:p,null)
  if(!tower&&u.type)u.runner=true
  if(u.runner&&u.z>rear)u.rise=Math.max(0,4.1-(u.z-rear)*2)
@@ -690,8 +690,8 @@ function plot(){
  g.fillStyle='#72daff';g.fillRect(-1.6,rear+7.4,3.2,3.2)
  for(let p of pads){g.fillStyle=p.t===7?'#72ffbf':'#ffdb84';g.fillRect(p.x-1,p.z-1,2,2)}
  for(let u of units){
- g.fillStyle=u.runner?'#ffce49':u.over?'#ff3434':'#ff7360'
- g.beginPath();g.arc(u.x,Math.max(-32,u.z),u.over?1.55:1.03,0,6.29);g.fill()
+ g.fillStyle=u.giant?'#e291ff':u.dash?'#59ffca':u.runner?'#ffce49':u.over?'#ff3434':'#ff7360'
+ g.beginPath();g.arc(u.x,Math.max(-32,u.z),u.giant?2.15:u.over?1.55:1.03,0,6.29);g.fill()
  }
  g.translate(hero.x,hero.z);g.rotate(-yaw)
  g.fillStyle='#ffffff38';g.beginPath();g.moveTo(0,0);g.arc(0,0,17,-2.34,-.8);g.fill()
@@ -801,7 +801,7 @@ function fragReport(dead,earned){
  const label=personal?'指挥官':(names[last.by]||'防线')
  for(let u of dead){
   chainSize++
-  const score=(u.runner?200:u.type?150:100)+Math.min(chainSize-1,5)*10
+  const score=(u.giant?400:u.dash?250:u.runner?200:u.type?150:100)+Math.min(chainSize-1,5)*10
   points+=score;chainPoints+=score
  }
  bestChain=Math.max(bestChain,chainSize);lastKill=clock
@@ -859,10 +859,10 @@ document.body.classList.remove('launch');ending=0;equip(false);wait=10;flights=[
 
 function home(){
  reset();document.body.classList.add('home')
- menu.innerHTML='<small>GREYWALL　 /　 MOBILE　 10</small><h1>灰城防线</h1><p>南门防区　·　黄昏</p>'
+ menu.innerHTML='<small>GREYWALL　 /　 MOBILE　 11</small><h1>灰城防线</h1><p>南门防区　·　黄昏</p>'
  btn(menu,pict('campaign')+'闯关模式<small>05 关</small>',selectLevel,'gold')
  btn(menu,pict('endless')+'无尽模式<small>双凸堡垒</small>',endless)
- if(navigator.userAgent.includes('GreyWallApp'))btn(menu,pict('reload')+'游戏更新<small>v0.10</small>',()=>prompt('GreyWall.Config',''),'updates')
+ if(navigator.userAgent.includes('GreyWallApp'))btn(menu,pict('reload')+'游戏更新<small>v0.11</small>',()=>prompt('GreyWall.Config',''),'updates')
 
 }
 
@@ -895,18 +895,24 @@ checkpoint();lastKill=-10;cue('begin')
  if(wave%5===0)say('第 '+wave+' 波 · 突袭潮，守住可获额外补给')
  else if(wave%5===1){left=Math.ceil(left*.72);say('缓冲波 · 整理防线')}
  }
+ const elite=mode?wave>=4:level>=2&&wave>=Math.max(2,5-level)
+ if(elite)say('◆ 巨躯进场 · 紫色雷达标记'+((mode?wave>=6:level>=3)?'　留意疾行者':''))
  waveSize=left;spawn=wave===1?2.3:wave===2?1.75:1.15
  const opening=wave===1?2:wave===2?3:wave===3&&scarce?4:5
  for(let i=0;i<opening;i++){enemy(-23-i*1.65,i);left--}ui()}
 
 function enemy(z,i){
  let n=wave+(level-1)*.94,type=+(wave>=(level===1?2:1)&&i==null&&left%Math.max(6,10-level)===2)
+ const giant=(mode?wave>=4:level>=2&&wave>=Math.max(2,5-level))&&(i===0||(i==null&&mode&&wave>=9&&left===Math.floor(waveSize/2)))
+ const dash=!giant&&(mode?wave>=6:level>=3&&wave>=3)&&i===2
  let max=wave===1?(i!=null?25+level*3:43+level*5):33+14*n+(mode?2.5:3.8)*n*n+(mode?0:Math.max(0,n-7)**3*.6)
  let x=wave===1&&i!=null?[0,-2.6,3,-5][i]:(Math.random()-.5)*(wave===1?14+level*2:26)
  let rush=wave>1&&left%9<(mode&&wave%5===0?5:3)
  if(!mode&&level===1)max*=.88
  max*=type?.91:1.07
- units.push({x,runner:!!type&&wave>=3&&left===2,z:Math.min(z,front(x)-12),type,max,h:max,v:(wave===1?1.7+level*.15:1.85+Math.min(n,18)*.2+Math.random()*.6)*(rush?1.25:1),a:Math.random()*6,hit:0,slow:0})}
+ if(giant){type=0;max*=2.85;x=(Math.random()-.5)*11}
+ if(dash){type=1;max*=1.18}
+ units.push({giant,dash,x,runner:!!type&&wave>=3&&left===2,z:Math.min(z,front(x)-12),type,max,h:max,v:(wave===1?1.7+level*.15:1.85+Math.min(n,18)*.2+Math.random()*.6)*(giant?.69:dash?1.5:rush?1.25:1),a:Math.random()*6,hit:0,slow:0})}
 
 function finish(win){
  cue(win?'win':'lose');phase='done';clearChoices()
@@ -1004,23 +1010,29 @@ function strike(){
  bounds.min.set(cx-w/2,0,d?-1-d:-1);bounds.max.set(cx+w/2,4.1,d?-1:rear)
  if(ray.ray.intersectBox(bounds,spot))distance=Math.min(distance,spot.distanceTo(cam.position))
  }
- const limit=distance
+ if(ray.ray.intersectPlane(floor,spot))distance=Math.min(distance,spot.distanceTo(cam.position))
  for(let u of units)if(u.h>0){
  let y=u.rise||0
- bounds.min.set(u.x-.43,y,u.z-.3);bounds.max.set(u.x+.43,y+1.98,u.z+.44)
+ let w=u.giant?.95:.43
+ bounds.min.set(u.x-w,y,u.z-w);bounds.max.set(u.x+w,y+(u.giant?3.46:u.type?1.92:2.07),u.z+(u.giant?.68:.44))
  if(ray.ray.intersectBox(bounds,spot)){
  let d=spot.distanceTo(cam.position)
  if(d<distance){distance=d;target=u}
  }}
- cd=.15;aligned(()=>lastShot=performance.now())
- if(target){markHit();attack(null,target,-1,32.5*manual);$('#cross').style.color='#ff9c50'}
- else cue('shot')
-
+ cd=.15
+ const end=ray.ray.at(Math.min(90,distance),new T.Vector3()),solid=distance<90
+ cue('shot')
+ aligned(()=>{
+  lastShot=performance.now()
+  if(!tool&&!back)traces.push({end,solid,hit:!!target,start:lastShot})
+ })
+ if(target){markHit();target.by=-1;target.h-=32.5*manual;aligned(()=>{target.hit=.11;$('#cross').style.color='#ff9c50'})}
 }
+const traces=[]
 const floor=new T.Plane(new T.Vector3(0,1,0),0)
 
 let audio,bus,volume=read('greywall.volume',.65),nextCue={},beat=0,nextBeat=0
-let syncMs=read('greywall.sync',0),lastShot=-100,latency=0
+let testRun=0,syncMs=read('greywall.sync',0),lastShot=-100,latency=0
 const clips=new Map(),voices=new Set(),visuals=[]
 // Bake one-shots once. No audio processors or live synthesis chains in the render loop.
 function cacheClip(name,duration,parts){
@@ -1067,10 +1079,10 @@ function unlock(){
 document.addEventListener('pointerdown',e=>{
  unlock()
  const b=e.target.closest('button')
- if(b&&b!==fire)cue('tap')
+ if(b&&b!==fire&&!b.textContent.includes('测试同步'))cue('tap')
 },true)
 function haltAudio(){
- hitFX.className='';feed.className='';lastShot=-100;$('#cross').style.color=''
+ traces.length=0;hitFX.className='';feed.className='';lastShot=-100;$('#cross').style.color=''
  for(let src of voices)src.stop()
  voices.clear();nextCue={};nextBeat=0;visuals.length=0
 }
@@ -1094,13 +1106,15 @@ function soundtrack(){
 }
 function offset(){
  if(!audio||!volume||audio.state!=='running')return 0
- let hw=audio.outputLatency||audio.baseLatency||.02
- if(!audio.outputLatency&&audio.getOutputTimestamp){
- const ts=audio.getOutputTimestamp()
- const measured=audio.currentTime-ts.contextTime+(ts.performanceTime-performance.now())/1000
- if(ts.contextTime>0&&measured>.008&&measured<.25)hw=measured
+ const base=audio.baseLatency||0, output=audio.outputLatency||0
+ let hw=base+output
+ if(audio.getOutputTimestamp){
+  const ts=audio.getOutputTimestamp()
+  const measured=audio.currentTime-ts.contextTime+(ts.performanceTime-performance.now())/1000
+  if(ts.contextTime>0&&measured>.003&&measured<.5)hw=measured
  }
- latency=Math.min(220,Math.max(0,hw*1000-17+syncMs))
+ if(hw<.018&&/Android|GreyWallApp/.test(navigator.userAgent))hw=.065
+ latency=Math.min(480,Math.max(0,hw*1000-16+syncMs))
  return latency
 }
 function aligned(fn){
@@ -1125,7 +1139,18 @@ function soundSettings(){
  refresh();row.append(label,slider);menu.append(row)
  }
  range('音量',0,100,1,Math.round(volume*100),'%',v=>{volume=v/100;if(bus)bus.gain.value=volume})
- range('反馈补偿',-100,200,5,syncMs,'ms',v=>syncMs=v)
+ range('画面延后',-150,400,5,syncMs,'ms',v=>syncMs=v)
+ const test=btn(menu,'◉　测试同步 · 声音晚就右调',()=>{
+  const run=++testRun
+  function pulse(i){
+   if(!test.isConnected||run!==testRun||document.hidden)return
+   cue('shot')
+   aligned(()=>{if(test.isConnected&&run===testRun)test.animate([{background:'#ffc45c',color:'#141619'},{background:'transparent'}],190)})
+   if(i<3)setTimeout(()=>pulse(i+1),850)
+  }
+  pulse(0)
+ })
+
 }
 function attack(p,u,t,d){
  cue(t<0?'shot':'tower')
@@ -1138,8 +1163,8 @@ function attack(p,u,t,d){
 }
 function impact(f,u){
  let {x,z,t,d,c,R}=f
- f.age=-offset()/1000;fx.push(f)
- for(let a of units)if(a.h>0&&(a===u||Math.hypot(a.x-x,a.z-z)<R)){a.by=t;a.h-=d;a.hit=.11}
+ aligned(()=>{f.age=0;fx.push(f)})
+ for(let a of units)if(a.h>0&&(a===u||Math.hypot(a.x-x,a.z-z)<R)){a.by=t;a.h-=d;aligned(()=>a.hit=.11)}
  if(t>=5)zones.push({t,x,z,R,c,time:3,d:d*(t===5?.85:.38),slow:t===6})
  if(f.blast)cue('boom')
 }
@@ -1176,6 +1201,36 @@ function streak(a,b,w,c){
 }
 function paintFx(){
  smoke.count=shine.count=0
+ const now=performance.now()
+ for(let i=traces.length-1;i>=0;i--){
+  const f=traces[i],age=(now-f.start)/1000
+  if(age>.21||tool||back){traces.splice(i,1);continue}
+  const b=f.end
+  if(age<.095){
+   const a=new T.Vector3(.153,-.113+.006*Math.sin(walk),-.72).applyMatrix4(cam.matrixWorld)
+   let q=age/.095
+   if(q<.72){
+    puff(shine,a.x,a.y,a.z,.21*(1-q),0xff9828)
+    puff(shine,a.x,a.y,a.z,.095*(1-q),0xfff9cc)
+   }
+   // A tapered bright core, with thickness scaled to screen distance.
+   let prev=a.clone().lerp(b,Math.pow(q,3))
+   for(let j=1;j<=6;j++){
+    const p=q+(1-q)*j/6,end=a.clone().lerp(b,p*p*p)
+    streak(prev,end,.0037*cam.position.distanceTo(prev)*(1-.55*q),j>4?0xffed96:0xffa433)
+    prev=end
+   }
+  }
+  if(f.solid){
+   const q=age/.21,w=Math.min(.75,b.distanceTo(cam.position)*.035)
+   puff(shine,b.x,b.y,b.z,w*(1-q),f.hit?0xff7133:0xffde93)
+   puff(smoke,b.x,b.y+q*w*.48,b.z,w*(.38+q),f.hit?0x8a402b:0xab9577)
+   for(let j=0;j<5&&q<.72;j++){
+    const v=new T.Vector3(Math.sin(j*4),.45+j*.21,Math.cos(j*4)).multiplyScalar(w)
+    streak(b.clone().addScaledVector(v,q),b.clone().addScaledVector(v,q+.16),w*.043,0xffba51)
+   }
+  }
+ }
  for(let f of flights){
   let p=f.elapsed/f.duration,m=f.t===4,a=path(f,p),v=path(f,p+.01).sub(a).normalize()
   if(m){
@@ -1256,7 +1311,7 @@ for(let p of pads)if(p.t!==7&&(p.cd-=dt)<=0){
 
  if(u){attack(p,u,p.t,power[p.t]*damage*(1+.58*(p.l-1)));p.cd=delay[p.t];p.angle=Math.atan2(p.x-u.x,p.z-u.z)}
 }
-if(cd<.05)$('#cross').style.color=''
+if(performance.now()-lastShot>90)$('#cross').style.color=''
 if(!tool&&hold&&cd<=0){let drift=Math.min(.032,-cd);strike();cd-=drift}
 
 let n=units.length,dead=units.filter(u=>u.h<=0);units=units.filter(u=>u.h>0)
@@ -1264,7 +1319,7 @@ if(n!==units.length){
  const removed=n-units.length,initial=Math.max(0,Math.min(removed,4-kills))
  kills+=removed
  const extra=wave===1?6:wave===2?2:wave===3?1:0
- const earned=removed*(income+4)+15*initial+(removed-initial)*extra;cash+=earned;fragReport(dead,earned)
+ const earned=dead.reduce((v,u)=>v+(u.giant?23:u.dash?10:0),0)+removed*(income+4)+15*initial+(removed-initial)*extra;cash+=earned;fragReport(dead,earned)
  ui()
 }
 
@@ -1295,6 +1350,8 @@ if(phase!=="launch"&&!back&&!document.body.classList.contains('home')){
  for(let k of [-1,1])held(.14+k*.048,-.026+lift,-.31,.024,.056,.06,0xb7c6c5)
  held(.14,-.115+lift,-.28,.033,.035,.01,0x6dfca9)
  }else{
+ held(.153,-.121+dy,-.611,.039,.04,.21,0x242628)
+ held(.153,-.121+dy,-.695,.05,.05,.055,0x3d4143)
  held(.153,-.161+dy,-.35,.125,.116,.41,0x20262a)
  held(.153,-.104+dy,-.39,.094,.042,.29,0x535954)
  held(.153,-.075+dy,-.41,.039,.024,.093,0x202327)
@@ -1304,7 +1361,7 @@ if(phase!=="launch"&&!back&&!document.body.classList.contains('home')){
 
 for(let u of units){
 let base=live.count
-let {x,z,type:t,a}=u,k=[1.07,.96,1.54][t],m=Math.sin(a)*.58,h=Math.abs(m)*.13,c=u.hit>0?0xffac76:[0x514c41,0xc54322,0x282f34][t],skin=0x938875
+let {x,z,type:t,a}=u,k=u.giant?1.78:[1.07,.96][t],m=Math.sin(a)*.58,h=Math.abs(m)*.13,c=u.hit>0?0xffac76:u.giant?0x423548:u.dash?0x19665c:[0x514c41,0xc54322,0x282f34][t],skin=0x938875
 box(x+.42*k,.061,z+.48*k,.59*k,.035,1.75*k,0x353536,0,.67)
 box(x,(1.13+h)*k,z,.53*k,.75*k,.34*k,c,.22,0,.1*Math.cos(a))
 box(x,(1.66+h)*k,z+.16*k,.33*k,.43*k,.36*k,skin,.19)
@@ -1313,6 +1370,16 @@ for(let i of [-1,1]){
 box(x+i*.15*k,.46*k,z+i*m*.35*k,.19*k,.93*k,.22*k,0x312f2a,i*m)
 box(x+i*.34*k,(1.2+h)*k,z+.32*k,.16*k,.85*k,.18*k,c,-1.09+i*m*.6,0,.11*i)
 box(x+i*.34*k,(1.03+h+i*m*.19)*k,z+.69*k,.15*k,.21*k,.17*k,skin)}
+if(u.giant){
+ box(x,1.27*k+h*k,z-.05,1.46,.94,.88,c,.16)
+ for(let side of [-1,1]){
+ box(x+side*.72,(1.39+h)*k,z+.11,.61,.54,.72,0x696273,.2,0,side*.25)
+ box(x+side*.66,(1.04+h+side*m*.19)*k,z+1.1,.51,.66,.61,0x78675b)
+ box(x+side*.14,(1.68+h)*k,z+.62,.14,.066,.1,0xffbe58)
+ }
+ box(x,(1.26+h)*k,z+.44,.25,.81,.13,0xbd72df,.14,0,-.52)
+}
+if(u.dash){box(x,(1.69+h)*k,z+.35,.39,.11,.09,0x52ffbb);box(x,(1.38+h)*k,z+.18,.55,.13,.12,0x70f7bd)}
 if(u.runner)box(x,2.45,z,.23,.55,.24,0xffbd43)
 if(u.h<u.max)box(x,2.15*k,z,.88*k*u.h/u.max,.065,.06,0xff713c)
 if(u.rise)for(let j=base+1;j<live.count;j++)live.instanceMatrix.array[j*16+13]+=u.rise
